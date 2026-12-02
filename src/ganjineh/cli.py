@@ -360,6 +360,8 @@ def build_parser():
 
 def main(argv=None):
     a = build_parser().parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):  # a cp1252 console cannot encode ✓/✗ or Persian: print '?' instead of crashing
+        sys.stdout.reconfigure(errors="replace")
     if not hasattr(a, "cwd"):
         a.cwd = None
     try:

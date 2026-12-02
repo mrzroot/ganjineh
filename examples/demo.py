@@ -9,12 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = str(ROOT / "src")
 tmp = Path(tempfile.mkdtemp(prefix="ganjineh-demo-"))
+sys.stdout.reconfigure(errors="replace")  # the demo prints Persian text; a cp1252 console shows '?' instead of crashing
 
 
 def sh(cmd, cwd, env):
     e = {k: v for k, v in os.environ.items() if not k.startswith("GANJINEH_") and k != "CODEX_HOME"}
     e.update(env, PYTHONPATH=SRC)
-    return subprocess.run(cmd, cwd=cwd, env=e, capture_output=True, text=True)
+    return subprocess.run(cmd, cwd=cwd, env=e, capture_output=True, encoding="utf-8", errors="replace")  # git output is UTF-8, not the locale's cp1252
 
 
 def gj(who, *args, show=True):

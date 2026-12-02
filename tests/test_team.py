@@ -356,6 +356,13 @@ def test_init_is_idempotent_and_doctor_ok(team):
     assert (alice_dir / "CLAUDE.md").read_text().count("ganjineh:begin") == 1
 
 
+def test_doctor_on_cp1252_console(tmp_path):
+    """A Windows cp1252 console cannot encode the check/cross marks: doctor must still print, not crash."""
+    doctor = run(["doctor"], tmp_path, {"GANJINEH_HOME": str(tmp_path / "h"), "PYTHONIOENCODING": "cp1252"})
+    assert doctor.returncode == 1 and "Traceback" not in doctor.stderr
+    assert doctor.stdout.startswith("project:")
+
+
 def test_uninstall_leaves_brain(team):
     alice_dir = team["alice_dir"]
     run(["uninstall"], alice_dir, team["alice"])
